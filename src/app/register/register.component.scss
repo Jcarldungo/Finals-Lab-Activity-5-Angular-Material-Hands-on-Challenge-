@@ -1,0 +1,122 @@
+/* ════════════════════════════════════════════════
+   styles.css — Global Styles
+   Angular Material Demo
+════════════════════════════════════════════════ */
+
+/* ── Reset ── */
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  min-height: 100vh;
+  font-family: 'DM Sans', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background: #0d0d12;
+}
+
+/* ── Prebuilt Material theme (dark) ──
+   In angular.json → styles → add:
+   "@angular/material/prebuilt-themes/material-theme.css"
+   OR use custom theming with styles.scss (see README)
+*/
+
+/* ════════════════════════════════════════════════
+   GLOBAL MATERIAL OVERLAY PANELS
+   (Select dropdown, Datepicker — rendered outside component)
+════════════════════════════════════════════════ */
+
+/* ── Select panel ── */
+.mat-mdc-select-panel {
+  background: #1a1a25 !important;
+  border: 1px solid rgba(255,255,255,0.08) !important;
+  border-radius: 10px !important;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.5) !important;
+}
+
+.mat-mdc-option {
+  color: #d4d3cc !important;
+  font-family: 'DM Sans', sans-serif !important;
+  font-size: 0.9rem !important;
+}
+
+.mat-mdc-option:hover:not(.mdc-list-item--disabled),
+.mat-mdc-option.mat-mdc-option-active {
+  background: rgba(196,154,34,0.1) !important;
+}
+
+.mat-mdc-option.mdc-list-item--selected:not(.mdc-list-item--disabled) {
+  background: rgba(196,154,34,0.15) !important;
+}
+
+.mat-mdc-option.mdc-list-item--selected .mdc-list-item__primary-text {
+  color: #c49a22 !important;
+}
+
+/* ── Datepicker popup ── */
+.mat-datepicker-content {
+  background: #1a1a25 !important;
+  border: 1px solid rgba(255,255,255,0.08) !important;
+  border-radius: 14px !important;
+  box-shadow: 0 16px 48px rgba(0,0,0,0.55) !important;
+}
+
+.mat-calendar {
+  background: transparent !important;
+}
+
+.mat-calendar-body-cell-content {
+  color: #d4d3cc !important;
+}
+
+.mat-calendar-body-selected {
+  background: #c49a22 !important;
+  color: #0d0d12 !important;
+  font-weight: 700 !important;
+}
+
+.mat-calendar-body-today:not(.mat-calendar-body-selected) {
+  border-color: #c49a22 !important;
+  color: #c49a22 !important;
+}
+
+.mat-calendar-body-cell:hover
+  .mat-calendar-body-cell-content:not(.mat-calendar-body-selected) {
+  background: rgba(196,154,34,0.12) !important;
+}
+
+.mat-calendar-previous-button,
+.mat-calendar-next-button,
+.mat-calendar-period-button {
+  color: #888898 !important;
+}
+
+.mat-calendar-table-header th,
+.mat-calendar-body-label {
+  color: #888898 !important;
+}
+
+.mat-calendar-arrow {
+  fill: #c49a22 !important;
+}
+
+/* ── Tooltip ── */
+.mat-mdc-tooltip .mdc-tooltip__surface {
+  background: #252535 !important;
+  color: #e8e8f0 !important;
+  font-family: 'DM Sans', sans-serif !important;
+  font-size: 0.8rem !important;
+  border: 1px solid rgba(255,255,255,0.1) !important;
+  border-radius: 8px !important;
+  max-width: 280px !important;
+  line-height: 1.55 !important;
+  padding: 8px 12px !important;
+}
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar        { width: 6px; height: 6px; }
+::-webkit-scrollbar-track  { background: transparent; }
+::-webkit-scrollbar-thumb  { background: rgba(255,255,255,0.12); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.2); }

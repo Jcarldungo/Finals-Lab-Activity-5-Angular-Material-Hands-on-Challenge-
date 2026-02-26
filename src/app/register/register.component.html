@@ -1,0 +1,346 @@
+<!-- ═══════════════════════════════════════════════════════════
+     register.component.html
+     Angular Material Registration Form
+     Fixes: formatSkillLabel bound correctly · radio labels visible
+     Feature: Dark / Light mode toggle
+══════════════════════════════════════════════════════════════ -->
+
+<div class="page-wrapper" [class]="themeClass()">
+
+  <!-- ── Theme Toggle ── -->
+  <div class="theme-toggle-bar">
+    <span class="brand-label">
+      <mat-icon>◈</mat-icon> Angular Material Demo
+    </span>
+    <button
+      mat-icon-button
+      class="theme-toggle-btn"
+      (click)="toggleTheme()"
+      [matTooltip]="isDarkMode() ? 'Switch to Light Mode' : 'Switch to Dark Mode'"
+      matTooltipPosition="left"
+      aria-label="Toggle theme"
+    >
+      <mat-icon>{{ isDarkMode() ? 'light_mode' : 'dark_mode' }}</mat-icon>
+    </button>
+  </div>
+
+  <!-- ─────────────────── SUCCESS STATE ─────────────────── -->
+  <div class="success-wrapper" *ngIf="isSubmitted">
+    <mat-card class="success-card" appearance="outlined">
+      <mat-card-content class="success-content">
+        <div class="success-icon-wrap">
+          <mat-icon class="success-icon">check_circle</mat-icon>
+        </div>
+        <h2 class="success-title">Registration Complete!</h2>
+        <p class="success-sub">
+          Welcome, <strong>{{ f['username'].value }}</strong>! Your account has been created.
+        </p>
+        <div class="summary-grid">
+          <div class="summary-item">
+            <mat-icon>badge</mat-icon>
+            <span>{{ f['username'].value }}</span>
+          </div>
+          <div class="summary-item">
+            <mat-icon>email</mat-icon>
+            <span>{{ f['email'].value }}</span>
+          </div>
+          <div class="summary-item">
+            <mat-icon>work</mat-icon>
+            <span>{{ f['role'].value | titlecase }}</span>
+          </div>
+          <div class="summary-item">
+            <mat-icon>psychology</mat-icon>
+            <span>Skill: {{ f['skillLevel'].value }}/10 — {{ skillLevelLabel }}</span>
+          </div>
+        </div>
+        <button mat-raised-button color="primary" (click)="resetForm()" class="reset-btn">
+          <mat-icon>refresh</mat-icon>
+          Register Another Account
+        </button>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <!-- ─────────────────── REGISTRATION FORM ─────────────────── -->
+  <mat-card class="register-card" *ngIf="!isSubmitted" appearance="raised">
+
+    <!-- Card Header -->
+    <mat-card-header class="card-header">
+      <div mat-card-avatar class="header-avatar">
+        <mat-icon>person_add</mat-icon>
+      </div>
+      <mat-card-title>Create Your Account</mat-card-title>
+      <mat-card-subtitle>Fill in your details to get started</mat-card-subtitle>
+    </mat-card-header>
+
+    <mat-divider></mat-divider>
+
+    <mat-card-content>
+      <form [formGroup]="registerForm" (ngSubmit)="onSubmit()" novalidate>
+
+        <!-- ══════════════ SECTION 1: Personal Info ══════════════ -->
+        <div class="section-label">
+          <mat-icon>person</mat-icon>
+          <span>Personal Information</span>
+        </div>
+
+        <!-- Username -->
+        <mat-form-field appearance="outline" class="field-full">
+          <mat-label>Username</mat-label>
+          <mat-icon matPrefix>badge</mat-icon>
+          <input
+            matInput
+            formControlName="username"
+            placeholder="e.g. john_doe_92"
+            autocomplete="username"
+          />
+          <mat-hint>3–30 characters · letters, numbers, underscores only</mat-hint>
+          <mat-error *ngIf="f['username'].errors?.['required']">Username is required</mat-error>
+          <mat-error *ngIf="f['username'].errors?.['minlength']">Minimum 3 characters</mat-error>
+          <mat-error *ngIf="f['username'].errors?.['maxlength']">Maximum 30 characters</mat-error>
+          <mat-error *ngIf="f['username'].errors?.['pattern']">Letters, numbers and underscores only</mat-error>
+        </mat-form-field>
+
+        <!-- Email -->
+        <mat-form-field appearance="outline" class="field-full">
+          <mat-label>Email Address</mat-label>
+          <mat-icon matPrefix>email</mat-icon>
+          <input
+            matInput
+            formControlName="email"
+            type="email"
+            placeholder="you@example.com"
+            autocomplete="email"
+          />
+          <mat-error *ngIf="f['email'].errors?.['required']">Email is required</mat-error>
+          <mat-error *ngIf="f['email'].errors?.['email']">Enter a valid email address</mat-error>
+        </mat-form-field>
+
+        <!-- Password -->
+        <mat-form-field appearance="outline" class="field-full">
+          <mat-label>Password</mat-label>
+          <!-- Lock icon with tooltip for password requirements -->
+          <mat-icon
+            matPrefix
+            [matTooltip]="passwordHint"
+            matTooltipPosition="above"
+            class="pw-hint-icon"
+          >lock</mat-icon>
+          <input
+            matInput
+            formControlName="password"
+            [type]="hidePassword ? 'password' : 'text'"
+            placeholder="Create a strong password"
+            autocomplete="new-password"
+          />
+          <button
+            mat-icon-button
+            matSuffix
+            type="button"
+            (click)="hidePassword = !hidePassword"
+            [attr.aria-label]="hidePassword ? 'Show password' : 'Hide password'"
+          >
+            <mat-icon>{{ hidePassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+          </button>
+          <mat-hint>Hover the lock icon for requirements</mat-hint>
+          <mat-error *ngIf="f['password'].errors?.['required']">Password is required</mat-error>
+          <mat-error *ngIf="f['password'].errors?.['passwordStrength']">
+            Must include:
+            <span *ngFor="let msg of passwordErrors; let last = last">{{ msg }}<span *ngIf="!last">, </span></span>
+          </mat-error>
+        </mat-form-field>
+
+        <!-- Address -->
+        <mat-form-field appearance="outline" class="field-full">
+          <mat-label>Address</mat-label>
+          <mat-icon matPrefix>home</mat-icon>
+          <input
+            matInput
+            formControlName="address"
+            placeholder="123 Main Street, City, Country"
+            autocomplete="street-address"
+          />
+          <mat-error *ngIf="f['address'].errors?.['required']">Address is required</mat-error>
+          <mat-error *ngIf="f['address'].errors?.['minlength']">Address too short</mat-error>
+        </mat-form-field>
+
+        <mat-divider class="section-divider"></mat-divider>
+
+        <!-- ══════════════ SECTION 2: Professional ══════════════ -->
+        <div class="section-label">
+          <mat-icon>work</mat-icon>
+          <span>Professional Details</span>
+        </div>
+
+        <div class="two-col-grid">
+
+          <!-- MatSelect: Preferred Role -->
+          <mat-form-field appearance="outline">
+            <mat-label>Preferred Role</mat-label>
+            <mat-icon matPrefix>work</mat-icon>
+            <mat-select formControlName="role">
+              <mat-option *ngFor="let role of roles" [value]="role.value">
+                {{ role.label }}
+              </mat-option>
+            </mat-select>
+            <mat-error *ngIf="f['role'].errors?.['required']">Please select a role</mat-error>
+          </mat-form-field>
+
+          <!-- MatDatepicker: Birth Date -->
+          <mat-form-field appearance="outline">
+            <mat-label>Birth Date</mat-label>
+            <mat-icon matPrefix>cake</mat-icon>
+            <input
+              matInput
+              [matDatepicker]="birthPicker"
+              formControlName="birthDate"
+              [min]="minDate"
+              [max]="maxDate"
+              placeholder="MM/DD/YYYY"
+              readonly
+            />
+            <mat-datepicker-toggle matIconSuffix [for]="birthPicker"></mat-datepicker-toggle>
+            <mat-datepicker #birthPicker startView="multi-year"></mat-datepicker>
+            <mat-hint>Must be 13 years or older</mat-hint>
+            <mat-error *ngIf="f['birthDate'].errors?.['required']">Birth date is required</mat-error>
+          </mat-form-field>
+
+        </div>
+
+        <!-- MatSlider: Angular Skill Level -->
+        <div class="field-group">
+          <div class="field-label-row">
+            <span class="field-label">
+              <mat-icon>psychology</mat-icon>
+              Angular Skill Level
+            </span>
+            <span class="skill-badge">
+              {{ f['skillLevel'].value }} / 10 — {{ skillLevelLabel }}
+            </span>
+          </div>
+          <mat-slider
+            min="1"
+            max="10"
+            step="1"
+            discrete
+            showTickMarks
+            class="skill-slider"
+            [displayWith]="formatSkillLabel"
+          >
+            <input matSliderThumb formControlName="skillLevel" />
+          </mat-slider>
+          <div class="slider-scale-labels">
+            <span>Beginner</span>
+            <span>Elementary</span>
+            <span>Intermediate</span>
+            <span>Advanced</span>
+            <span>Expert</span>
+          </div>
+        </div>
+
+        <mat-divider class="section-divider"></mat-divider>
+
+        <!-- ══════════════ SECTION 3: Identity ══════════════ -->
+        <div class="section-label">
+          <mat-icon>tune</mat-icon>
+          <span>Identity &amp; Preferences</span>
+        </div>
+
+        <!-- MatRadio: Gender Identity — labels fixed -->
+        <div class="field-group">
+          <div class="field-label-row">
+            <span class="field-label">
+              <mat-icon>wc</mat-icon>
+              Gender Identity
+            </span>
+          </div>
+          <mat-radio-group
+            formControlName="gender"
+            class="radio-group"
+            aria-label="Select gender identity"
+          >
+            <mat-radio-button
+              *ngFor="let opt of genderOptions"
+              [value]="opt.value"
+              class="radio-option"
+            >
+              {{ opt.label }}
+            </mat-radio-button>
+          </mat-radio-group>
+          <mat-error
+            class="standalone-error"
+            *ngIf="f['gender'].touched && f['gender'].errors?.['required']"
+          >
+            Please select a gender identity
+          </mat-error>
+        </div>
+
+        <mat-divider class="section-divider"></mat-divider>
+
+        <!-- ══════════════ SECTION 4: Agreements ══════════════ -->
+        <div class="section-label">
+          <mat-icon>gavel</mat-icon>
+          <span>Agreements &amp; Subscriptions</span>
+        </div>
+
+        <!-- MatSlideToggle: Newsletter -->
+        <div class="toggle-card">
+          <div class="toggle-info">
+            <mat-icon class="toggle-icon">campaign</mat-icon>
+            <div>
+              <p class="toggle-title">Newsletter Subscription</p>
+              <p class="toggle-sub">Receive updates, tutorials, and Angular news</p>
+            </div>
+          </div>
+          <mat-slide-toggle
+            formControlName="newsletter"
+            color="primary"
+            aria-label="Subscribe to newsletter"
+          ></mat-slide-toggle>
+        </div>
+
+        <!-- MatCheckbox: Terms & Privacy -->
+        <div class="checkbox-block">
+          <mat-checkbox
+            formControlName="agreeToTerms"
+            color="primary"
+            class="terms-checkbox"
+          >
+            I agree to the
+            <a href="#" class="inline-link" (click)="$event.preventDefault()">Terms of Service</a>
+            and
+            <a href="#" class="inline-link" (click)="$event.preventDefault()">Privacy Policy</a>
+          </mat-checkbox>
+          <mat-error
+            class="standalone-error"
+            *ngIf="f['agreeToTerms'].touched && f['agreeToTerms'].errors?.['required']"
+          >
+            You must accept the terms to continue
+          </mat-error>
+        </div>
+
+        <!-- ══════════════ SUBMIT ══════════════ -->
+        <div class="submit-row">
+          <button
+            mat-raised-button
+            color="primary"
+            type="submit"
+            class="submit-btn"
+            [disabled]="registerForm.invalid"
+          >
+            <mat-icon>how_to_reg</mat-icon>
+            Create Account
+          </button>
+          <span
+            class="submit-hint"
+            *ngIf="registerForm.touched && registerForm.invalid"
+          >
+            Please fill in all required fields correctly
+          </span>
+        </div>
+
+      </form>
+    </mat-card-content>
+  </mat-card>
+
+</div>
